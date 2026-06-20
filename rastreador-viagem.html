@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cofrinho da Viagem ✈️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --pink: #993556;
+    --pink-light: #FBEAF0;
+    --gray: #f5f5f3;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --bg: #ffffff;
+    --surface: #f8f8f6;
+    --radius: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --gray: #1e1e1c;
+      --border: rgba(255,255,255,0.1);
+      --text: #f0f0ee;
+      --muted: #999;
+      --bg: #141413;
+      --surface: #1e1e1c;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 1.5rem 1rem 2.5rem;
+    text-align: center;
+  }
+  header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  header p { font-size: 14px; opacity: 0.85; }
+
+  .container { max-width: 640px; margin: 0 auto; padding: 0 1rem; }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: -1.5rem 0 1rem;
+  }
+  .summary-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+  .summary-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .summary-value { font-size: 20px; font-weight: 600; color: var(--text); }
+  .summary-value.green { color: var(--green); }
+
+  /* Goal bar */
+  .goal-bar-wrap { margin-bottom: 1rem; }
+  .goal-bar-header { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .goal-bar-bg { background: var(--gray); border-radius: 99px; height: 10px; overflow: hidden; }
+  .goal-bar-fill { background: var(--green); height: 10px; border-radius: 99px; transition: width 0.5s ease; }
+
+  /* Form */
+  .person-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    padding: 6px 16px; border-radius: 99px;
+    border: 0.5px solid var(--border);
+    font-size: 13px; cursor: pointer;
+    background: transparent; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--text); color: var(--bg); border-color: transparent; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 12px; color: var(--muted); }
+  .form-group input, .form-group select {
+    padding: 9px 12px; border-radius: 8px;
+    border: 0.5px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-size: 14px; width: 100%;
+  }
+  .form-group input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+
+  .btn {
+    padding: 10px 20px; border-radius: 8px;
+    border: 0.5px solid var(--border);
+    background: transparent; color: var(--text);
+    font-size: 14px; cursor: pointer; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface); }
+  .btn-primary {
+    background: var(--green); color: #fff; border-color: transparent; width: 100%; margin-top: 4px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+
+  /* Period tabs */
+  .period-tabs { display: flex; gap: 6px; }
+  .ptab {
+    padding: 4px 12px; border-radius: 99px;
+    border: 0.5px solid var(--border);
+    font-size: 12px; cursor: pointer;
+    background: transparent; color: var(--muted);
+  }
+  .ptab.active { background: var(--text); color: var(--bg); border-color: transparent; }
+
+  /* History */
+  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .entry {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .av-voce { background: var(--blue-light); color: var(--blue); }
+  .av-ela { background: var(--pink-light); color: var(--pink); }
+  .av-ambos { background: var(--green-light); color: var(--green); }
+  .entry-info { flex: 1; min-width: 0; }
+  .entry-desc { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry-date { font-size: 12px; color: var(--muted); }
+  .entry-value { font-size: 15px; font-weight: 600; color: var(--green); flex-shrink: 0; }
+  .del-btn {
+    background: none; border: none; cursor: pointer; color: var(--muted);
+    font-size: 16px; padding: 4px 6px; border-radius: 6px; flex-shrink: 0;
+  }
+  .del-btn:hover { color: #e24b4a; background: #fcebeb; }
+
+  .empty { text-align: center; padding: 2rem; color: var(--muted); font-size: 14px; }
+
+  /* Chart */
+  .chart-wrap { position: relative; width: 100%; height: 200px; }
+
+  /* Loading */
+  #loading { text-align: center; padding: 3rem; color: var(--muted); font-size: 14px; }
+  #app { display: none; }
+
+  /* Status */
+  .status { font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 6px; }
+  .status.online { color: var(--green); }
+  .status.offline { color: #e24b4a; }
+
+  @media (max-width: 480px) {
+    .form-row { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <p style="font-size:24px;margin-bottom:8px">✈️</p>
+  <p>Conectando...</p>
+</div>
+
+<div id="app">
+  <header>
+    <h1>✈️ Cofrinho da Viagem</h1>
+    <p id="header-sub">Guardando juntos para o grande dia</p>
+  </header>
+
+  <div class="container">
+    <div style="height:1rem"></div>
+
+    <!-- Status -->
+    <div class="status" id="status-label">● conectando...</div>
+
+    <!-- Summary cards -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Total guardado</div>
+        <div class="summary-value green" id="total-geral">R$ 0,00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Falta para meta</div>
+        <div class="summary-value" id="total-falta">—</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Você guardou</div>
+        <div class="summary-value" id="total-vc">R$ 0,00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Ela guardou</div>
+        <div class="summary-value" id="total-ela">R$ 0,00</div>
+      </div>
+    </div>
+
+    <!-- Goal bar -->
+    <div class="card">
+      <div class="goal-bar-wrap">
+        <div class="goal-bar-header">
+          <span id="destino-label">Progresso para a viagem</span>
+          <span id="pct-label">0%</span>
+        </div>
+        <div class="goal-bar-bg"><div class="goal-bar-fill" id="goal-bar" style="width:0%"></div></div>
+      </div>
+
+      <!-- Meta config -->
+      <details style="margin-top:12px">
+        <summary style="font-size:13px;color:var(--muted);cursor:pointer">⚙️ Configurar meta</summary>
+        <div style="margin-top:12px">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Destino</label>
+              <input type="text" id="destino" placeholder="Ex: Europa, Disney..." />
+            </div>
+            <div class="form-group">
+              <label>Meta total (R$)</label>
+              <input type="number" id="meta-valor" placeholder="10000" min="0" step="100" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="salvarMeta()">Salvar meta</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Add entry -->
+    <div class="card">
+      <div class="card-title">Registrar economia</div>
+      <div class="person-tabs">
+        <button class="tab active" onclick="setQuem('voce',this)">Você</button>
+        <button class="tab" onclick="setQuem('ela',this)">Ela</button>
+        <button class="tab" onclick="setQuem('ambos',this)">Os dois</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input type="number" id="valor" placeholder="150,00" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="data-entry" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label>Descrição (opcional)</label>
+        <input type="text" id="desc" placeholder="Ex: freela de dezembro..." />
+      </div>
+      <button class="btn btn-primary" onclick="addEntry()">+ Adicionar</button>
+    </div>
+
+    <!-- History -->
+    <div class="card">
+      <div class="history-header">
+        <div class="card-title" style="margin:0">Histórico</div>
+        <div class="period-tabs">
+          <button class="ptab active" onclick="setPeriod('todos',this)">Todos</button>
+          <button class="ptab" onclick="setPeriod('semana',this)">Semana</button>
+          <button class="ptab" onclick="setPeriod('mes',this)">Mês</button>
+        </div>
+      </div>
+      <div id="historico-wrap"><div class="empty">Nenhum registro ainda.</div></div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <div class="card-title">Evolução mensal</div>
+      <div class="chart-wrap">
+        <canvas id="chart" role="img" aria-label="Gráfico de barras com economia mensal">Evolução do total guardado por mês.</canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue, push, remove, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  // =============================================
+  // 🔧 SUBSTITUA AQUI pelas suas credenciais do Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyDEwGFGgGKuthucsmwhbBLAnNSpRLBoCK4",
+    authDomain: "viagem-dos-macaquitos.firebaseapp.com",
+    databaseURL: "https://viagem-dos-macaquitos-default-rtdb.firebaseio.com",
+    projectId: "viagem-dos-macaquitos",
+    storageBucket: "viagem-dos-macaquitos.firebasestorage.app",
+    messagingSenderId: "17193043434",
+    appId: "1:17193043434:web:3c0b6dd0357789df4a9e93"
+  };
+  // =============================================
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let entries = [];
+  let meta = { destino: '', valor: 0 };
+  let quemAtivo = 'voce';
+  let period = 'todos';
+  let chart = null;
+
+  // Status online/offline
+  import { getDatabase as gdb, ref as fref, onValue as fval } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  const connRef = ref(db, '.info/connected');
+  onValue(connRef, snap => {
+    const el = document.getElementById('status-label');
+    if (snap.val()) { el.textContent = '● online — sincronizado'; el.className = 'status online'; }
+    else { el.textContent = '● offline'; el.className = 'status offline'; }
+  });
+
+  // Listen to entries
+  onValue(ref(db, 'entries'), snap => {
+    entries = [];
+    snap.forEach(child => entries.push({ id: child.key, ...child.val() }));
+    entries.sort((a,b) => b.data.localeCompare(a.data));
+    render();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+  });
+
+  // Listen to meta
+  onValue(ref(db, 'meta'), snap => {
+    if (snap.val()) {
+      meta = snap.val();
+      if (meta.destino) document.getElementById('destino').value = meta.destino;
+      if (meta.valor) document.getElementById('meta-valor').value = meta.valor;
+      updateSummary();
+    }
+  });
+
+  window.salvarMeta = async () => {
+    meta.destino = document.getElementById('destino').value.trim();
+    meta.valor = parseFloat(document.getElementById('meta-valor').value) || 0;
+    await set(ref(db, 'meta'), meta);
+  };
+
+  window.setQuem = (q, el) => {
+    quemAtivo = q;
+    document.querySelectorAll('.person-tabs .tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  window.setPeriod = (p, el) => {
+    period = p;
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderHistorico();
+  };
+
+  window.addEntry = async () => {
+    const valor = parseFloat(document.getElementById('valor').value);
+    const data = document.getElementById('data-entry').value;
+    const desc = document.getElementById('desc').value.trim();
+    if (!valor || valor <= 0 || !data) { alert('Preencha o valor e a data!'); return; }
+    await push(ref(db, 'entries'), { quem: quemAtivo, valor, data, desc: desc || '' });
+    document.getElementById('valor').value = '';
+    document.getElementById('desc').value = '';
+  };
+
+  window.delEntry = async (id) => {
+    if (!confirm('Remover este registro?')) return;
+    await remove(ref(db, 'entries/' + id));
+  };
+
+  function fmt(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updateSummary() {
+    const total = entries.reduce((s,e) => s + e.valor, 0);
+    const totalVc = entries.filter(e => e.quem==='voce'||e.quem==='ambos').reduce((s,e) => s + (e.quem==='ambos' ? e.valor/2 : e.valor), 0);
+    const totalEla = entries.filter(e => e.quem==='ela'||e.quem==='ambos').reduce((s,e) => s + (e.quem==='ambos' ? e.valor/2 : e.valor), 0);
+    document.getElementById('total-geral').textContent = fmt(total);
+    document.getElementById('total-vc').textContent = fmt(totalVc);
+    document.getElementById('total-ela').textContent = fmt(totalEla);
+    if (meta.valor > 0) {
+      const falta = Math.max(0, meta.valor - total);
+      const pct = Math.min(100, Math.round((total / meta.valor) * 100));
+      document.getElementById('total-falta').textContent = falta > 0 ? fmt(falta) : '✅ Meta atingida!';
+      document.getElementById('goal-bar').style.width = pct + '%';
+      document.getElementById('pct-label').textContent = pct + '%';
+      document.getElementById('destino-label').textContent = meta.destino ? 'Progresso para ' + meta.destino : 'Progresso para a viagem';
+      document.getElementById('header-sub').textContent = meta.destino ? 'Destino: ' + meta.destino : 'Guardando juntos para o grande dia';
+    }
+  }
+
+  function filteredEntries() {
+    if (period === 'todos') return entries;
+    const now = new Date();
+    if (period === 'semana') {
+      const start = new Date(now); start.setDate(now.getDate() - 6);
+      return entries.filter(e => new Date(e.data + 'T00:00:00') >= start);
+    }
+    if (period === 'mes') {
+      const ym = now.toISOString().slice(0,7);
+      return entries.filter(e => e.data.slice(0,7) === ym);
+    }
+    return entries;
+  }
+
+  function renderHistorico() {
+    const list = filteredEntries();
+    const wrap = document.getElementById('historico-wrap');
+    if (!list.length) { wrap.innerHTML = '<div class="empty">Nenhum registro nesse período.</div>'; return; }
+    const labels = { voce: 'VC', ela: 'EL', ambos: '❤️' };
+    const avClass = { voce: 'av-voce', ela: 'av-ela', ambos: 'av-ambos' };
+    const quemLabel = { voce: 'Você', ela: 'Ela', ambos: 'Os dois' };
+    wrap.innerHTML = list.map(e => `
+      <div class="entry">
+        <div class="entry-avatar ${avClass[e.quem]}">${labels[e.quem]}</div>
+        <div class="entry-info">
+          <div class="entry-desc">${e.desc || quemLabel[e.quem]}</div>
+          <div class="entry-date">${e.data.split('-').reverse().join('/')} · ${quemLabel[e.quem]}</div>
+        </div>
+        <div class="entry-value">${fmt(e.valor)}</div>
+        <button class="del-btn" onclick="delEntry('${e.id}')" title="Remover">✕</button>
+      </div>`).join('');
+  }
+
+  function renderChart() {
+    const byMonth = {};
+    entries.forEach(e => { const ym = e.data.slice(0,7); byMonth[ym] = (byMonth[ym] || 0) + e.valor; });
+    const lbls = Object.keys(byMonth).sort();
+    const data = lbls.map(l => Math.round(byMonth[l] * 100) / 100);
+    const lblsFmt = lbls.map(l => { const [y,m] = l.split('-'); return ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][+m-1]+'/'+y.slice(2); });
+    if (chart) chart.destroy();
+    if (!lbls.length) return;
+    const ctx = document.getElementById('chart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: lblsFmt, datasets: [{ label: 'Guardado', data, backgroundColor: '#1D9E75', borderRadius: 6, borderSkipped: false }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.parsed.y) } } },
+        scales: {
+          x: { ticks: { color: '#888' }, grid: { display: false } },
+          y: { ticks: { color: '#888', callback: v => 'R$ ' + v.toLocaleString('pt-BR') }, grid: { color: 'rgba(128,128,128,0.1)' } }
+        }
+      }
+    });
+  }
+
+  function render() { updateSummary(); renderHistorico(); renderChart(); }
+
+  document.getElementById('data-entry').value = new Date().toISOString().split('T')[0];
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</body>
+</html>
